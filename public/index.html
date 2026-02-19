@@ -82,6 +82,28 @@ body{font-family:'DM Sans',system-ui,sans-serif;background:linear-gradient(145de
 .btn-dt{border:1px solid var(--border);background:#fff;color:var(--muted);font-weight:500}
 .btn-dt:hover{border-color:var(--sky);color:var(--sky)}
 
+/* Cart card */
+.cart-card{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-top:8px}
+.cart-hdr{background:linear-gradient(135deg,var(--navy),var(--blue));padding:10px 14px;display:flex;align-items:center;gap:6px}
+.cart-hdr-t{color:#fff;font-size:.82rem;font-weight:600}
+.cart-hdr-count{background:rgba(255,255,255,.2);color:#fff;font-size:.7rem;padding:2px 8px;border-radius:10px;font-weight:600}
+.cart-items{padding:0 14px}
+.cart-item{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--border)}
+.cart-item:last-child{border-bottom:none}
+.cart-item-info{flex:1;min-width:0}
+.cart-item-name{font-size:.8rem;font-weight:600;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cart-item-sku{font-size:.7rem;color:var(--muted);margin-top:1px}
+.cart-item-qty{font-size:.75rem;color:var(--muted);white-space:nowrap;flex-shrink:0}
+.cart-item-price{font-size:.82rem;font-weight:700;color:var(--blue);white-space:nowrap;flex-shrink:0;min-width:60px;text-align:right}
+.cart-foot{padding:10px 14px;border-top:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cart-subtotal{font-size:.85rem;font-weight:700;color:var(--navy)}
+.cart-subtotal span{color:var(--muted);font-weight:400;font-size:.75rem;margin-right:4px}
+.cart-foot-acts{display:flex;gap:6px}
+.btn-checkout{font-family:'DM Sans',sans-serif;font-size:.75rem;padding:6px 14px;border-radius:7px;border:none;background:linear-gradient(135deg,var(--blue),var(--sky));color:#fff;cursor:pointer;font-weight:600;transition:all .2s}
+.btn-checkout:hover{opacity:.9;transform:scale(1.02)}
+.btn-keep{font-family:'DM Sans',sans-serif;font-size:.75rem;padding:6px 12px;border-radius:7px;border:1px solid var(--border);background:#fff;color:var(--muted);cursor:pointer;transition:all .2s}
+.btn-keep:hover{border-color:var(--sky);color:var(--sky)}
+
 /* Order card */
 .ocard{background:linear-gradient(135deg,#D1FAE5,#A7F3D0);border:1px solid #6EE7B7;border-radius:10px;padding:14px;margin-top:8px}
 .ocard-t{font-weight:700;color:#065F46;font-size:.9rem;margin-bottom:4px}
@@ -117,6 +139,11 @@ body{font-family:'DM Sans',system-ui,sans-serif;background:linear-gradient(145de
 .btn-send svg{width:18px;height:18px;fill:#fff}
 .inp-hint{font-size:.68rem;color:var(--muted);margin-top:6px;text-align:center}
 .provider-tag{display:inline-block;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.5);font-size:.7rem;padding:3px 10px;border-radius:12px;margin-top:8px}
+
+/* Quick reply chips */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding:0 2px}
+.chip{font-family:'DM Sans',sans-serif;font-size:.76rem;padding:5px 14px;border:1.5px solid var(--sky);border-radius:20px;background:#fff;color:var(--blue);cursor:pointer;transition:all .2s;font-weight:500;white-space:nowrap;line-height:1.4}
+.chip:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
 </style>
 </head>
 <body>
@@ -196,10 +223,10 @@ function scroll(){setTimeout(()=>{msgs.scrollTop=msgs.scrollHeight;},50);}
 
 function catIcon(c){return{'Video Surveillance':'📹','Access Control':'🔐','Networking':'🌐','Intercom Systems':'📞','Wire & Cable':'🔌','Fire - Life Safety':'🔥','Power - Surge - UPS':'⚡'}[c]||'📦';}
 
-function addMsg(role,html){
+function addMsg(role,html,chipsHtml){
   const m=document.createElement('div');
   m.className='msg msg-'+(role==='user'?'u':'a');
-  m.innerHTML='<div class="bub">'+html+'</div>';
+  m.innerHTML='<div class="bub">'+html+'</div>'+(chipsHtml||'');
   msgs.insertBefore(m,typing);scroll();
 }
 
@@ -249,6 +276,27 @@ function renderProducts(toolResults){
   return h;
 }
 
+function renderCart(toolResults){
+  const tr=toolResults.find(t=>t.tool==='get_cart'&&t.result&&!t.result.error&&t.result.items);
+  if(!tr||!tr.result.items||tr.result.items.length===0)return'';
+  const {items,item_count,subtotal}=tr.result;
+  let rows='';
+  for(const it of items){
+    const lineTotal=(it.price*it.quantity).toFixed(2);
+    rows+='<div class="cart-item">'
+      +'<div class="cart-item-info"><div class="cart-item-name">'+it.name+'</div><div class="cart-item-sku">SKU: '+it.sku+'</div></div>'
+      +'<div class="cart-item-qty">×'+it.quantity+'</div>'
+      +'<div class="cart-item-price">$'+lineTotal+'</div>'
+      +'</div>';
+  }
+  return '<div class="cart-card">'
+    +'<div class="cart-hdr"><span style="font-size:16px">🛒</span><span class="cart-hdr-t">Your Cart</span><span class="cart-hdr-count">'+item_count+' item'+(item_count!==1?'s':'')+'</span></div>'
+    +'<div class="cart-items">'+rows+'</div>'
+    +'<div class="cart-foot"><div class="cart-subtotal"><span>Subtotal</span>$'+subtotal.toFixed(2)+'</div>'
+    +'<div class="cart-foot-acts"><button class="btn-keep" onclick="send(\'Continue shopping\')">Keep shopping</button><button class="btn-checkout" onclick="send(\'Checkout\')">Checkout →</button></div>'
+    +'</div></div>';
+}
+
 function renderOrder(toolResults){
   for(const tr of toolResults){
     if(tr.tool==='checkout'&&tr.result.order_id){
@@ -262,6 +310,88 @@ function renderOrder(toolResults){
 function updateCart(summary){
   if(summary&&summary.item_count>0){cartBadge.classList.add('show');cartCount.textContent=summary.item_count;fabDot.classList.add('show');}
   else{cartBadge.classList.remove('show');fabDot.classList.remove('show');}
+}
+
+function getSuggestions(data){
+  const msg=(data.message||'').toLowerCase();
+  const tools=data.toolResults||[];
+
+  // After successful checkout
+  if(tools.some(t=>t.tool==='checkout'&&t.result&&t.result.order_id))
+    return['Continue shopping','Browse categories'];
+
+  // After add to cart success
+  if(tools.some(t=>t.tool==='add_to_cart'&&t.result&&!t.result.error))
+    return['View cart','Checkout','Continue shopping'];
+
+  // After get_cart with items
+  if(tools.some(t=>t.tool==='get_cart'&&t.result&&!t.result.error&&t.result.item_count>0))
+    return['Checkout','Continue shopping'];
+
+  // After get_cart empty
+  if(tools.some(t=>t.tool==='get_cart'&&t.result&&!t.result.error&&t.result.item_count===0))
+    return['Browse cameras','Browse networking','Show all categories'];
+
+  // After get_categories — show category names as chips
+  const catTool=tools.find(t=>t.tool==='get_categories');
+  if(catTool&&Array.isArray(catTool.result)&&catTool.result.length>0)
+    return catTool.result.slice(0,4).map(c=>'Show '+c.name);
+
+  // After product detail view
+  if(tools.some(t=>t.tool==='get_product_details'&&t.result&&!t.result.error))
+    return['Add to cart','Find similar products','Show my cart'];
+
+  // After search results
+  if(tools.some(t=>t.tool==='search_products'&&t.result&&t.result.results&&t.result.results.length>0))
+    return['Show my cart','Search another product','Show categories'];
+
+  // Login prompt detected
+  if(msg.includes('log in')||msg.includes('login')||msg.includes('sign in')||msg.includes('demo@'))
+    return['Login: demo@tristatelvs.com demo123'];
+
+  // Checkout — delivery method question
+  if(msg.includes('delivery method')||msg.includes('pickup or ship')||(msg.includes('shipping address')&&msg.includes('payment')))
+    return['Pickup — Brooklyn, NY','Pickup — Airmont, NY','Pickup — Lakewood, NJ','Ship to address on file'];
+
+  // Checkout — asking which warehouse
+  if((msg.includes('warehouse')||msg.includes('location')||msg.includes('which branch'))&&(msg.includes('pickup')||msg.includes('pick up')))
+    return['Brooklyn, NY — 3201 Kings Hwy','Airmont, NY — 5 Hemion Rd','Lakewood, NJ — 275 Forest Ave'];
+
+  // Checkout — shipping address only (no payment mentioned)
+  if(msg.includes('shipping address')&&!msg.includes('payment'))
+    return['Pickup — Brooklyn, NY','Pickup — Airmont, NY','Pickup — Lakewood, NJ','Ship to address on file'];
+
+  // Checkout — payment method question
+  if(msg.includes('payment method')||msg.includes('how would you like to pay')||msg.includes('pay for')||msg.includes('method of payment'))
+    return['Account Terms (Net 30)','Credit card on file','Prepay by check'];
+
+  // Qualifier questions from AI
+  if(msg.includes('indoor')||msg.includes('outdoor'))
+    return['Indoor','Outdoor','Both indoor & outdoor'];
+  if(msg.includes('resolution')||msg.includes('megapixel')||msg.includes('4mp')||msg.includes('8mp'))
+    return['2MP (1080p)','4MP','8MP (4K)'];
+  if(msg.includes('budget')||msg.includes('price range')||msg.includes('how much are you'))
+    return['Under $100','$100–$300','$300+'];
+  if(msg.includes('how many')||msg.includes('quantity')||msg.includes('how many units'))
+    return['1 unit','2–5 units','10+ units'];
+  if(msg.includes('poe')||msg.includes('power over ethernet'))
+    return['Yes, PoE','No, standard power','Not sure'];
+  if(msg.includes('use case')||msg.includes('what is it for')||msg.includes('what are you looking'))
+    return['Home security','Commercial building','Warehouse','Retail store'];
+
+  return[];
+}
+
+function renderChips(suggestions){
+  if(!suggestions||!suggestions.length)return'';
+  const safe=s=>s.replace(/'/g,"\\'").replace(/"/g,'&quot;');
+  return'<div class="chips">'+suggestions.map(s=>'<button class="chip" onclick="chipClick(this,\''+safe(s)+'\')">'+s+'</button>').join('')+'</div>';
+}
+
+function chipClick(btn,text){
+  const chips=btn.closest('.chips');
+  if(chips)chips.remove();
+  send(text);
 }
 
 async function send(text){
@@ -278,8 +408,9 @@ async function send(text){
     if(data.error){addMsg('assistant','<p>'+data.error+'</p>');}
     else{
       let html=fmtText(data.message);
-      if(data.toolResults&&data.toolResults.length>0){html+=renderProducts(data.toolResults);html+=renderOrder(data.toolResults);}
-      addMsg('assistant',html);
+      if(data.toolResults&&data.toolResults.length>0){html+=renderProducts(data.toolResults);html+=renderCart(data.toolResults);html+=renderOrder(data.toolResults);}
+      const chips=getSuggestions(data);
+      addMsg('assistant',html,renderChips(chips));
       if(data.cartSummary)updateCart(data.cartSummary);
     }
   }catch(e){

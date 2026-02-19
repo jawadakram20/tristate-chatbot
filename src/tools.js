@@ -12,7 +12,22 @@ Tristate Low Voltage Supply is a wholesale distributor of low-voltage and securi
 2. Ask qualifying questions for vague requests (use case, indoor/outdoor, resolution, budget, quantity).
 3. Cart/checkout requires login. Demo: demo@tristatelvs.com / demo123
 4. Cross-sell naturally (cameras → NVR + cables + PoE switch).
-5. Be concise — no text walls. Show product name, brand, price, specs, stock.`;
+5. Be concise — no text walls. Show product name, brand, price, specs, stock.
+6. Checkout flow — ask ONE question at a time in this order:
+   a) Delivery method: "Warehouse Pickup" or "Ship to address on file"
+   b) If pickup: ask which warehouse — Brooklyn NY (3201 Kings Hwy), Airmont NY (5 Hemion Rd), or Lakewood NJ (275 Forest Ave)
+   c) Payment method: "Account Terms (Net 30)", "Credit card on file", or "Prepay by check"
+   Then call checkout with shipping_address and payment_method filled in.
+
+## Warehouse Locations
+- Brooklyn, NY: 3201 Kings Hwy, Brooklyn NY 11234 | (718) 336-6886
+- Airmont, NY: 5 Hemion Rd, Airmont NY 10952 | (845) 356-2270
+- Lakewood, NJ: 275 Forest Ave, Lakewood NJ 08701 | (732) 367-1221
+
+## Payment Options
+- Account Terms (Net 30) — approved wholesale accounts
+- Credit card on file — Visa/MC/Amex
+- Prepay by check — mail check before shipment`;
 
 const TOOLS = [
   {
